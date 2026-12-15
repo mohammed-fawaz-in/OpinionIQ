@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OpinionIQ - understand what people really feel</title>
+<meta name="description" content="OpinionIQ reads any text and tells you how positive, negative or mixed it is, and why. Runs privately in your browser.">
+<meta name="theme-color" content="#070918">
+<meta name="color-scheme" content="dark">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="OpinionIQ">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="aurora" aria-hidden="true"><i class="o1"></i><i class="o2"></i><i class="o3"></i></div>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true"></div>
+    <div><b>OpinionIQ</b><span>Understand what people really feel</span></div>
+  </div>
+  <nav class="nav" aria-label="Main">
+    <a href="#analyze" data-view="analyze"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 4.6 4.6 1.9-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"/><path d="M19 15l.8 1.9 1.9.8-1.9.8L19 20l-.8-1.9-1.9-.8 1.9-.8L19 15z"/></svg>Analyze</a>
+    <a href="#batch" data-view="batch"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>Batch</a>
+    <a href="#performance" data-view="performance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Performance</a>
+  </nav>
+  <div class="private" title="Your text is analysed on your device and never uploaded">🔒 Private: runs on your device</div>
+</header>
+
+<main class="wrap">
+
+  <!-- ===================================================== ANALYZE -->
+  <section id="view-analyze" class="view stack">
+    <div class="glass spot">
+      <div class="kicker" style="margin-bottom:10px">Type or paste anything: a review, comment, message, tweet</div>
+      <textarea id="txt" rows="3" maxlength="5000" spellcheck="true" autocomplete="off" aria-label="Text to analyse"
+        placeholder="Try: The food was wonderful but the service was painfully slow..."></textarea>
+      <div class="row between" style="margin-top:12px">
+        <span class="counter" id="cnt">0 words</span>
+        <div class="row">
+          <button class="btn sm" id="btn-paste" type="button" hidden>Paste</button>
+          <button class="btn sm" id="btn-clear" type="button">Clear</button>
+        </div>
+      </div>
+      <div class="chips" id="examples" style="margin-top:14px" aria-label="Examples">
+        <button class="chip" type="button" data-ex="love">😍 Love it</button>
+        <button class="chip" type="button" data-ex="hate">😡 Hate it</button>
+        <button class="chip" type="button" data-ex="mixed">🤔 Mixed</button>
+        <button class="chip" type="button" data-ex="neutral">😐 Neutral</button>
+        <button class="chip" type="button" data-ex="chat">💬 Chat</button>
+      </div>
+      <div id="recent-wrap" hidden style="margin-top:6px">
+        <div class="kicker" style="margin:8px 0 6px">Recent</div>
+        <div class="chips" id="recent"></div>
+      </div>
+    </div>
+
+    <div id="analyze-empty" class="glass note" style="text-align:center;padding:38px 22px">
+      Write a sentence above, or tap an example. The result appears instantly, and updates as you type.
+    </div>
+
+    <div id="analyze-results" class="stack" hidden>
+      <section class="glass verdict spot" id="vd" aria-live="polite">
+        <div class="v-head">
+          <div class="v-face" id="vd-face">😐</div>
+          <div><div class="kicker">Overall sentiment</div><div class="v-label" id="vd-label">Neutral</div></div>
+        </div>
+        <p class="v-sub" id="vd-sub"></p>
+        <div class="spec" role="img" aria-label="Sentiment scale from negative to positive"><i class="spec-dot" id="spec-dot"></i></div>
+        <div class="spec-lbl"><span>Negative</span><span>Neutral</span><span>Positive</span></div>
+        <div class="v-actions"><button class="btn sm" id="btn-copy" type="button">Copy result</button></div>
+      </section>
+
+      <div class="grid g4">
+        <div class="tile"><div class="k">Positivity</div><div class="v" id="t-pos">0</div><div class="s">0 negative, 100 positive</div></div>
+        <div class="tile"><div class="k">Machine learning</div><div class="v" id="t-ml" style="color:var(--acc)">0%</div><div class="s">chance it reads positive</div></div>
+        <div class="tile"><div class="k">VADER lexicon</div><div class="v" id="t-vader" style="color:var(--cyan)">0</div><div class="s">-1 negative to +1 positive</div></div>
+        <div class="tile"><div class="k">Main emotion</div><div class="v" id="t-emo">😐</div><div class="s" id="t-emo-s">from an emotion word list</div></div>
+      </div>
+
+      <div class="glass">
+        <div class="kicker" style="margin-bottom:10px">Why this result</div>
+        <div class="hl" id="why"></div>
+        <div class="legend"><span><i class="dotc" style="background:var(--pos)"></i>pushes towards positive</span><span><i class="dotc" style="background:var(--neg)"></i>pushes towards negative</span></div>
+      </div>
+
+      <div class="grid col2">
+        <div class="glass"><div class="kicker" style="margin-bottom:6px">Strongest word signals</div><div id="sig"></div></div>
+        <div class="glass"><div class="kicker" style="margin-bottom:6px">Emotions detected</div><div id="emo"></div></div>
+      </div>
+      <p class="note" style="text-align:center">Sarcasm and very short text are hard for any rule-based or classical model. Treat the result as a strong signal, not a verdict.</p>
+    </div>
+  </section>
+
+  <!-- ===================================================== BATCH -->
+  <section id="view-batch" class="view stack" hidden>
+    <div class="glass" id="batch-intro">
+      <div class="kicker" style="margin-bottom:12px">Analyse a whole spreadsheet at once</div>
+      <label class="drop" id="drop">
+        <input type="file" id="file" accept=".csv,.tsv,.txt,text/csv,text/plain" aria-label="Choose a CSV file">
+        <div class="ico">📄</div><b>Drop a CSV here, or tap to choose</b>
+        <span class="note">Any CSV works. The text column is found automatically.</span>
+      </label>
+      <div class="row" style="margin-top:14px;justify-content:center"><button class="btn primary" id="btn-sample" type="button">✨ Try the sample reviews</button></div>
+      <p class="note" id="batch-err" style="color:var(--neg);margin-top:12px;text-align:center" hidden></p>
+    </div>
+
+    <div id="batch-loaded" class="stack" hidden>
+      <div class="glass">
+        <div class="filechip"><span id="file-name">file.csv</span><button class="btn sm" id="btn-remove" type="button">Remove</button></div>
+        <div class="grid col2" style="margin-top:14px;align-items:end">
+          <div><div class="kicker" style="margin-bottom:6px">Column with the text to analyse</div><select id="col-select" aria-label="Text column"></select></div>
+          <div id="progress-wrap" hidden><div class="kicker" style="margin-bottom:10px" id="progress-lbl">Analysing...</div><div class="progress"><i id="progress"></i></div></div>
+        </div>
+      </div>
+
+      <div id="batch-out" class="stack" hidden>
+        <div class="grid g5" id="kpis"></div>
+        <div class="grid col2">
+          <div class="glass"><div class="kicker" style="margin-bottom:12px">Sentiment mix</div><div id="donut"></div></div>
+          <div class="glass"><div class="kicker" style="margin-bottom:12px" id="trend-title">Mood over time</div><div id="trend"></div></div>
+        </div>
+        <div class="glass" id="words-card" hidden>
+          <div class="kicker" style="margin-bottom:6px">What people talk about</div>
+          <div class="grid col2"><div><p class="note" style="margin:6px 0 2px">In positive texts</p><div id="words-pos"></div></div><div><p class="note" style="margin:6px 0 2px">In negative texts</p><div id="words-neg"></div></div></div>
+        </div>
+        <div class="glass">
+          <div class="row between" style="margin-bottom:12px"><div class="kicker">Results</div><button class="btn sm primary" id="btn-dl" type="button">Download CSV</button></div>
+          <div class="seg" id="seg" role="tablist" aria-label="Filter results"></div>
+          <input type="search" id="q" placeholder="Search in the results..." style="margin:12px 0 8px" aria-label="Search results">
+          <div class="tbl-wrap" id="tbl"></div>
+          <div class="pager" id="pager"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== PERFORMANCE -->
+  <section id="view-performance" class="view stack" hidden><div id="perf" class="stack"></div></section>
+</main>
+
+<footer>OpinionIQ runs entirely in your browser, so your text is never uploaded.<br>Model trained in Python (scikit-learn) on real labelled data · VADER by C.J. Hutto &amp; E. Gilbert (MIT)</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script defer src="assets/model.js"></script>
+<script defer src="assets/vader.js"></script>
+<script defer src="assets/engine.js"></script>
+<script defer src="assets/charts.js"></script>
+<script defer src="assets/csv.js"></script>
+<script defer src="assets/sample.js"></script>
+<script defer src="assets/app.js"></script>
+</body>
+</html>
